@@ -16,6 +16,7 @@ export default function ComplaintDetail() {
   const [responseText, setResponseText] = useState('')
   const [isEditingResponse, setIsEditingResponse] = useState(false)
   const [successMsg, setSuccessMsg] = useState('')
+  const [errorMsg, setErrorMsg] = useState('')
 
   if (!complaint) {
     return (
@@ -37,21 +38,31 @@ export default function ComplaintDetail() {
     )
   }
 
-  const handleUpdateStatus = (newStatus) => {
-    updateComplaintStatus(complaint.id, newStatus)
-    setSuccessMsg(`Status pengaduan berhasil diubah menjadi "${newStatus}".`)
-    setTimeout(() => setSuccessMsg(''), 3000)
+  const handleUpdateStatus = async (newStatus) => {
+    setErrorMsg('')
+    try {
+      await updateComplaintStatus(complaint.id, newStatus)
+      setSuccessMsg(`Status pengaduan berhasil diubah menjadi "${newStatus}".`)
+      setTimeout(() => setSuccessMsg(''), 3000)
+    } catch (err) {
+      setErrorMsg(err.message || 'Gagal memperbarui status pengaduan.')
+    }
   }
 
-  const handleSendResponse = (e) => {
+  const handleSendResponse = async (e) => {
     e.preventDefault()
     if (!responseText.trim()) return
 
-    addAdminResponse(complaint.id, responseText.trim(), user)
-    setResponseText('')
-    setIsEditingResponse(false)
-    setSuccessMsg('Tanggapan berhasil disimpan dan dikirimkan kepada pelapor.')
-    setTimeout(() => setSuccessMsg(''), 3000)
+    setErrorMsg('')
+    try {
+      await addAdminResponse(complaint.id, responseText.trim(), user)
+      setResponseText('')
+      setIsEditingResponse(false)
+      setSuccessMsg('Tanggapan berhasil disimpan dan dikirimkan kepada pelapor.')
+      setTimeout(() => setSuccessMsg(''), 3000)
+    } catch (err) {
+      setErrorMsg(err.message || 'Gagal menyimpan tanggapan.')
+    }
   }
 
   const backLink = isAdmin ? '/admin' : '/user/my-complaints'
@@ -76,6 +87,13 @@ export default function ComplaintDetail() {
           <div className="detail-success-banner">
             <CheckCircle2 size={16} />
             <span>{successMsg}</span>
+          </div>
+        )}
+
+        {errorMsg && (
+          <div className="form-alert-box">
+            <AlertCircle size={16} />
+            <span>{errorMsg}</span>
           </div>
         )}
 

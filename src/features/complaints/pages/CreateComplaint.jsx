@@ -18,6 +18,7 @@ export default function CreateComplaint() {
   const [location, setLocation] = useState('')
   const [description, setDescription] = useState('')
   const [photoUrl, setPhotoUrl] = useState('')
+  const [photoFile, setPhotoFile] = useState(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [errorMsg, setErrorMsg] = useState('')
   const [showSuccessToast, setShowSuccessToast] = useState(false)
@@ -34,12 +35,14 @@ export default function CreateComplaint() {
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [])
 
-  const handleImageSelect = (base64) => {
-    setPhotoUrl(base64)
+  const handleImageSelect = (previewUrl, file) => {
+    setPhotoUrl(previewUrl)
+    setPhotoFile(file || null)
   }
 
   const handleImageRemove = () => {
     setPhotoUrl('')
+    setPhotoFile(null)
   }
 
   const handleSelectCategory = (cat) => {
@@ -76,16 +79,15 @@ export default function CreateComplaint() {
         category: finalCategory,
         custom_category: category === 'Lainnya' ? customCategory.trim() : null,
         location: location.trim(),
-        description: description.trim(),
-        photo_url: photoUrl
-      }, user)
+        description: description.trim()
+      }, user, photoFile)
 
       setShowSuccessToast(true)
       setTimeout(() => {
         navigate(`/user/complaint/${newComp.id}`)
       }, 1200)
-    } catch {
-      setErrorMsg('Gagal mengirimkan pengaduan. Silakan coba kembali.')
+    } catch (err) {
+      setErrorMsg(err.message || 'Gagal mengirimkan pengaduan. Silakan coba kembali.')
       setIsSubmitting(false)
     }
   }

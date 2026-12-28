@@ -2,24 +2,42 @@ import React, { useState, useRef, useEffect } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { Home, LayoutGrid, FileText, Bell, LogOut, User, Menu, X, ChevronDown } from 'lucide-react'
 import { useAuth } from '../../features/auth/context/AuthContext'
+import { useComplaints } from '../../features/complaints/context/ComplaintContext'
+import { formatDate } from '../../shared/lib/formatDate'
 import Logo from '../../shared/ui/atoms/Logo'
 
 export default function Navbar() {
   const { user, isAuthenticated, isAdmin, logout } = useAuth()
+  const { notifications, unreadCount, markNotificationRead, markAllNotificationsRead } = useComplaints()
   const [showDropdown, setShowDropdown] = useState(false)
+  const [showNotifDropdown, setShowNotifDropdown] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const navigate = useNavigate()
   const dropdownRef = useRef(null)
+  const notifRef = useRef(null)
 
   useEffect(() => {
     function handleClickOutside(e) {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
         setShowDropdown(false)
       }
+      if (notifRef.current && !notifRef.current.contains(e.target)) {
+        setShowNotifDropdown(false)
+      }
     }
     document.addEventListener('mousedown', handleClickOutside)
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [])
+
+  const handleNotificationClick = async (notif) => {
+    if (!notif.is_read) {
+      await markNotificationRead(notif.id)
+    }
+    setShowNotifDropdown(false)
+    if (notif.complaint_id) {
+      navigate(`${isAdmin ? '/admin' : '/user'}/complaint/${notif.complaint_id}`)
+    }
+  }
 
   const handleLogout = () => {
     logout()
@@ -101,15 +119,60 @@ export default function Navbar() {
             </div>
           ) : (
             <div className="user-profile-nav desktop-only">
-              <button
-                type="button"
-                className="btn-notification"
-                title="Notifikasi"
-                aria-label="Notifikasi"
-              >
-                <Bell size={18} />
-                <span className="notification-dot"></span>
-              </button>
+              <div className="user-dropdown-wrapper" ref={notifRef}>
+                <button
+                  type="button"
+                  className="btn-notification"
+                  title="Notifikasi"
+                  aria-label="Notifikasi"
+                  aria-expanded={showNotifDropdown}
+                  onClick={() => {
+                    setShowNotifDropdown(!showNotifDropdown)
+                    setShowDropdown(false)
+                  }}
+                >
+                  <Bell size={18} />
+                  {unreadCount > 0 && <span className="notification-dot"></span>}
+                </button>
+
+                {showNotifDropdown && (
+                  <div className="user-dropdown-menu notification-dropdown">
+                    <div className="dropdown-user-header notification-header">
+                      <p className="dropdown-user-name">Notifikasi</p>
+                      {unreadCount > 0 && (
+                        <button
+                          type="button"
+                          className="notification-mark-all"
+                          onClick={markAllNotificationsRead}
+                        >
+                          Tandai dibaca
+                        </button>
+                      )}
+                    </div>
+
+                    <div className="dropdown-divider"></div>
+
+                    <div className="notification-list">
+                      {notifications.length > 0 ? (
+                        notifications.map(notif => (
+                          <button
+                            key={notif.id}
+                            type="button"
+                            className={`notification-item ${!notif.is_read ? 'notification-item--unread' : ''}`}
+                            onClick={() => handleNotificationClick(notif)}
+                          >
+                            <span className="notification-item-title">{notif.title}</span>
+                            <span className="notification-item-msg">{notif.message}</span>
+                            <span className="notification-item-time">{formatDate(notif.created_at, true)}</span>
+                          </button>
+                        ))
+                      ) : (
+                        <p className="notification-empty">Belum ada notifikasi.</p>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
 
               <div className="user-dropdown-wrapper" ref={dropdownRef}>
                 <button

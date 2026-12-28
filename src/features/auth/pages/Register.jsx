@@ -13,6 +13,7 @@ export default function Register() {
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [errorMsg, setErrorMsg] = useState('')
+  const [infoMsg, setInfoMsg] = useState('')
   const [isLoading, setIsLoading] = useState(false)
 
   const { register } = useAuth()
@@ -21,6 +22,7 @@ export default function Register() {
   const handleSubmit = async (e) => {
     e.preventDefault()
     setErrorMsg('')
+    setInfoMsg('')
 
     if (!fullName || !email || !password) {
       setErrorMsg('Harap lengkapi semua kolom yang wajib diisi.')
@@ -43,7 +45,11 @@ export default function Register() {
     setIsLoading(false)
 
     if (result.success) {
-      navigate('/user')
+      if (result.needsEmailConfirmation) {
+        setInfoMsg('Pendaftaran berhasil! Silakan cek email Anda untuk konfirmasi sebelum masuk.')
+      } else {
+        navigate('/user')
+      }
     } else {
       setErrorMsg(result.error || 'Pendaftaran gagal. Silakan coba kembali.')
     }
@@ -71,6 +77,12 @@ export default function Register() {
         {errorMsg && (
           <div className="auth-alert-box">
             <span>{errorMsg}</span>
+          </div>
+        )}
+
+        {infoMsg && (
+          <div className="detail-success-banner">
+            <span>{infoMsg}</span>
           </div>
         )}
 

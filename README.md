@@ -5,15 +5,13 @@
 ---
 
 ## 📌 Deskripsi Proyek
-**CampusCare** adalah aplikasi web Front-End interaktif yang dirancang untuk mempermudah mahasiswa dalam melaporkan keluhan atau kerusakan fasilitas kampus (seperti AC, kelistrikan, proyektor, furnitur, kebersihan, dan fasilitas umum lainnya). Aplikasi ini juga menyediakan panel dasbor khusus bagi tim Sarana & Prasarana (Sarpras) untuk memantau status perbaikan, memperbarui status tiket secara instan, dan memberikan tanggapan resmi secara langsung.
+**CampusCare** adalah aplikasi web interaktif yang dirancang untuk mempermudah mahasiswa dalam melaporkan keluhan atau kerusakan fasilitas kampus (seperti AC, kelistrikan, proyektor, furnitur, kebersihan, dan fasilitas umum lainnya). Aplikasi ini juga menyediakan panel dasbor khusus bagi tim Sarana & Prasarana (Sarpras) untuk memantau status perbaikan, memperbarui status tiket secara instan, dan memberikan tanggapan resmi secara langsung.
 
-Proyek ini dibangun sesuai dengan ketentuan tugas pembuatan **Front-End Interaktif**:
-1. **Teknologi**: Menggunakan HTML5, CSS3 kustom modern, dan JavaScript (React 19 + Vite 6 + React Router 7 + Lucide Icons).
-2. **Kelengkapan Fitur**: Menyediakan interaksi lengkap pada seluruh alur pengguna (Mahasiswa & Admin Sarpras) secara mandiri di sisi klien (*client-side*) menggunakan React State, React Context, dan LocalStorage tanpa ketergantungan database eksternal.
-3. **Desain UI/UX**:
-   - **Menarik & Konsisten**: Tata letak rapi terinspirasi estetika desain modern (*Apple-inspired UI*), tipografi bersih (*Plus Jakarta Sans*), dan palet warna biru-putih yang nyaman di mata.
-   - **Intuitif**: Navigasi responsif dengan umpan balik visual (*status badge*, linimasa progres laporan, dan dialog notifikasi).
-   - **Responsif**: Tampilan otomatis menyesuaikan layar Desktop, Tablet, hingga Smartphone.
+Proyek ini dibangun dengan **React 19 + Vite 6 + React Router 7 + Lucide Icons** dan terintegrasi ke backend **Supabase**:
+1. **Supabase Auth & Profiles**: Registrasi, login, logout, sesi persisten, dan pembaruan profil berbasis `auth.users` dan tabel `public.profiles` dengan proteksi Row Level Security (RLS).
+2. **Database & Realtime**: Tiket pengaduan (`public.complaints`) dan notifikasi (`public.notifications`) tersinkronisasi secara *realtime* melalui Supabase Realtime untuk Mahasiswa dan Admin Sarpras.
+3. **Supabase Storage**: Unggah foto bukti pengaduan dan avatar profil ke bucket `campuscare-media` dengan kompresi otomatis di browser (maks. 2 MB, JPG/PNG/WebP).
+4. **Desain UI/UX**: Antarmuka responsif (Desktop, Tablet, Smartphone) menggunakan CSS kustom, tipografi *Plus Jakarta Sans*, *status badge*, linimasa progres, dan dropdown notifikasi lonceng.
 
 ---
 
@@ -22,29 +20,33 @@ Proyek ini dibangun sesuai dengan ketentuan tugas pembuatan **Front-End Interakt
 | No | Modul / Halaman | Penjelasan Tampilan & Interaksi |
 |:--:|---|---|
 | 1 | **Landing Page (`/`)** | Halaman depan interaktif dengan *hero section*, preview mockup laporan keluhan, dan tombol ajakan bertindak (*Call to Action*). |
-| 2 | **Autentikasi (`/login` & `/register`)** | Tab login cepat untuk Mahasiswa dan Admin Sarpras dengan fitur *auto-fill* akun demo, intip password (*show/hide*), serta formulir registrasi mahasiswa baru. |
-| 3 | **Dashboard Mahasiswa (`/user`)** | Sapaan ramah dinamis berbasis waktu, 4 kartu statistik data riil, feed laporan dari **seluruh mahasiswa** dilengkapi nama pelapor, serta tombol ekspansi *"Lihat semua"* / *"Tampilkan lebih sedikit"*. |
-| 4 | **Formulir Buat Pengaduan (`/user/create-complaint`)** | Dilengkapi panduan pelaporan 3 langkah, kontak darurat kampus, **Custom Dropdown Kategori** (rapi rata kiri penuh), **Kategori Dinamis "Lainnya"** dengan input teks tambahan kustom (maks. 50 karakter), dan komponen *Image Dropzone* foto kerusakan. |
-| 5 | **Pengaduan Saya (`/user/my-complaints`)** | Layout satu kolom penuh khusus menampilkan riwayat laporan yang diajukan oleh akun mahasiswa yang sedang login, lengkap dengan indikator tahapan teknisi dan *empty state*. |
-| 6 | **Profil Pengguna (`/user/profile`)** | Halaman baru pengelolaan biodata diri mahasiswa dengan **Fitur Upload Foto Profil**: validasi tipe file (JPG, PNG, WEBP), validasi ukuran maksimal 2 MB, preview instan, tombol hapus foto, serta sinkronisasi otomatis ke avatar navbar. |
-| 7 | **Dashboard Admin Sarpras (`/admin`)** | Panel kontrol terpusat tim Sarpras dengan 5 kartu metrik, tab filter status aduan (*Semua, Menunggu, Diproses, Selesai*), pencarian langsung (*live search*), tabel ber-paginasi, dan popover aksi cepat *"Ubah status"*. |
-| 8 | **Detail Pengaduan (`/user/complaint/:id` & `/admin/complaint/:id`)** | Rincian komprehensif tiket `#CC-XXXX`: foto bukti, deskripsi, linimasa progres 3 tahap (*01 Laporan Diterima → 02 Dalam Penanganan → 03 Selesai*), kontrol status admin, dan formulir tanggapan resmi tim Sarpras. |
-| 9 | **Smart Navbar & Proteksi Rute** | Navigasi pintar mendeteksi peran pengguna: Admin Sarpras hanya memiliki akses ke Dashboard Admin (menu Beranda & Pengaduan disembunyikan), redirect otomatis admin dari URL `/` atau `/admin/complaints` kembali ke `/admin`, dropdown profil pengguna, dan mobile drawer menu. |
+| 2 | **Autentikasi (`/login` & `/register`)** | Login dan registrasi terhubung ke **Supabase Auth** dengan tab peran (Mahasiswa / Admin Sarpras), intip password (*show/hide*), serta validasi peran admin dari tabel `public.profiles`. |
+| 3 | **Dashboard Mahasiswa (`/user`)** | Sapaan ramah dinamis berbasis waktu, 4 kartu statistik *realtime* dari Supabase, feed laporan dari **seluruh mahasiswa**, serta tombol ekspansi *"Lihat semua"* / *"Tampilkan lebih sedikit"*. |
+| 4 | **Formulir Buat Pengaduan (`/user/create-complaint`)** | Dilengkapi panduan pelaporan 3 langkah, kontak darurat kampus, **Custom Dropdown Kategori**, **Kategori Dinamis "Lainnya"** (maks. 50 karakter), dan **Image Dropzone** yang mengompres lalu mengunggah foto ke **Supabase Storage** (`campuscare-media`). |
+| 5 | **Pengaduan Saya (`/user/my-complaints`)** | Layout satu kolom penuh menampilkan riwayat laporan yang diajukan oleh akun mahasiswa yang sedang login, lengkap dengan indikator tahapan dan *empty state*. |
+| 6 | **Profil Pengguna (`/user/profile`)** | Pengelolaan biodata diri dan upload foto profil ke **Supabase Storage** (`campuscare-media`) dengan validasi tipe file (JPG, PNG, WebP) dan ukuran maks. 2 MB. |
+| 7 | **Dashboard Admin Sarpras (`/admin`)** | Panel kontrol *realtime* dengan 5 kartu metrik dari database (termasuk jumlah pengguna terdaftar dari `profiles`), filter status, *live search*, tabel ber-paginasi, dan aksi cepat *"Ubah status"*. |
+| 8 | **Detail Pengaduan (`/user/complaint/:id` & `/admin/complaint/:id`)** | Rincian tiket `#CC-XXXX`: foto bukti dari Storage, deskripsi, linimasa progres 3 tahap, kontrol status admin, dan formulir tanggapan resmi yang langsung tersimpan ke Supabase. |
+| 9 | **Smart Navbar, Proteksi Rute & Notifikasi Realtime** | Navigasi role-aware, proteksi rute `ProtectedRoute`, serta dropdown lonceng **notifikasi realtime** (`public.notifications`) lengkap dengan indikator belum dibaca dan tombol *"Tandai dibaca"*. |
 
 ---
 
-## 🔑 Akun Uji Coba (Demo Credentials)
+## 🔑 Konfigurasi Akun & Supabase Backend
 
-Untuk keperluan pengujian dan presentasi, aplikasi telah dilengkapi akun bawaan yang dapat langsung digunakan pada halaman **Login**:
+Aplikasi menggunakan **Supabase** sebagai backend (tidak lagi memakai `localStorage` untuk data utama):
+- **Tabel & RLS:** `public.profiles`, `public.complaints`, dan `public.notifications` (wajib login / terautentikasi).
+- **Storage Bucket:** `campuscare-media` (publik baca, upload dibatasi ke folder `<user_id>/...`, maks. 2 MB, JPG/PNG/WebP).
+- **Realtime:** Publikasi aktif pada `public.complaints` dan `public.notifications`.
 
-| Peran (Role) | Nama Lengkap | Email | Kata Sandi | Hak Akses Utama |
-|---|---|---|---|---|
-| **Mahasiswa** | Bas Rocker | `beruang@paramadina.ac.id` | `password123` | Melihat feed aduan, membuat laporan aduan, melihat aduan pribadi, dan upload foto profil. |
-| **Mahasiswa 2** | Alya Putri | `alya@paramadina.ac.id` | `password123` | Akun pembanding untuk pengujian feed aduan multi-pengguna. |
-| **Mahasiswa 3** | Nadia Putri | `nadia@paramadina.ac.id` | `password123` | Akun pembanding pengaduan kelistrikan. |
-| **Admin Sarpras** | Dimas Pratama | `admin@kampus.ac.id` | `admin123` | Mengubah status aduan, memfilter/mencari aduan, dan memberikan tanggapan resmi petugas. |
+### Menyiapkan Akun Admin
+Setelah mendaftarkan akun melalui halaman `/register`, jalankan query berikut di **SQL Editor** Supabase untuk menjadikannya Admin Sarpras:
+```sql
+update public.profiles
+set role = 'admin', full_name = 'Dimas Pratama'
+where email = 'admin@kampus.ac.id';
+```
 
-> **Tips Presentasi:** Pada halaman login, cukup klik tab **"Mahasiswa"** atau **"Admin"** untuk mengisi email dan kata sandi secara otomatis tanpa mengetik manual.
+> **Catatan Pengujian:** Jika ingin user dapat langsung masuk setelah mendaftar tanpa klik tautan verifikasi email, matikan sementara **Confirm email** di **Dashboard Supabase → Authentication → Providers → Email**.
 
 ---
 
@@ -65,14 +67,14 @@ CampusCare_copy/
 │   │   └── providers/
 │   │       └── AppProviders.jsx        # Pembungkus BrowserRouter & Context Providers
 │   ├── features/                       # Modul berbasis domain bisnis
-│   │   ├── auth/                       # Login, registrasi, sesi, & penyimpanan user
-│   │   ├── complaints/                 # Pengaduan, detail, status, & penyimpanan tiket
+│   │   ├── auth/                       # Login, registrasi, sesi Supabase (authService.js)
+│   │   ├── complaints/                 # Pengaduan, detail, status & notifikasi (complaintService.js)
 │   │   ├── dashboard/                  # Dashboard Mahasiswa & Admin + selectors
 │   │   ├── landing/                    # Halaman depan (Landing page)
-│   │   └── profile/                    # Halaman profil & upload foto profil
+│   │   └── profile/                    # Halaman profil & upload foto ke Storage
 │   ├── shared/                         # Modul generik lintas fitur (tanpa domain logic)
 │   │   ├── assets/                     # Gambar latar, logo, dan foto pendukung
-│   │   ├── lib/                        # Helper umum (formatDate, imageFile)
+│   │   ├── lib/                        # Helper umum (supabase.js, formatDate.js, imageFile.js)
 │   │   └── ui/
 │   │       ├── atoms/                  # Logo, LoadingState, StatCard
 │   │       └── molecules/              # EmptyState, ImageDropzone, Pagination
@@ -101,19 +103,25 @@ Pastikan [Node.js](https://nodejs.org/) (versi 18 ke atas) telah terpasang di ko
    cd CampusCare_copy
    ```
 
-2. **Pasang dependensi proyek** (jika belum):
+2. **Pasang dependensi proyek** (termasuk `@supabase/supabase-js`):
    ```bash
    npm install
    ```
 
-3. **Jalankan server pengembangan lokal**:
+3. **Siapkan environment variables** di file `.env.local`:
+   ```env
+   VITE_SUPABASE_URL=https://<project-ref>.supabase.co
+   VITE_SUPABASE_ANON_KEY=<anon-key>
+   ```
+
+4. **Jalankan server pengembangan lokal**:
    ```bash
    npm run dev
    ```
 
-4. Buka alamat lokal yang tertera di terminal (biasanya `http://localhost:5173`) pada peramban web (*Google Chrome, Edge, Safari, Firefox*).
+5. Buka alamat lokal yang tertera di terminal (biasanya `http://localhost:5173`) pada peramban web (*Google Chrome, Edge, Safari, Firefox*).
 
-5. **Uji Build Produksi** (opsional):
+6. **Uji Build Produksi** (opsional):
    ```bash
    npm run build
    ```

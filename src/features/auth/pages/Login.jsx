@@ -7,8 +7,8 @@ import bgLogin from '../../../shared/assets/login-bg.jpg'
 
 export default function Login() {
   const [activeTab, setActiveTab] = useState('mahasiswa')
-  const [email, setEmail] = useState('beruang@paramadina.ac.id')
-  const [password, setPassword] = useState('password123')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [rememberMe, setRememberMe] = useState(false)
   const [errorMsg, setErrorMsg] = useState('')
@@ -21,13 +21,6 @@ export default function Login() {
   const handleTabSwitch = (tab) => {
     setActiveTab(tab)
     setErrorMsg('')
-    if (tab === 'admin') {
-      setEmail('admin@kampus.ac.id')
-      setPassword('admin123')
-    } else {
-      setEmail('beruang@paramadina.ac.id')
-      setPassword('password123')
-    }
   }
 
   const handleSubmit = async (e) => {
@@ -107,7 +100,7 @@ export default function Login() {
               className="form-input"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder={activeTab === 'admin' ? 'admin@kampus.ac.id' : 'nama@kampus.ac.id'}
+              placeholder={activeTab === 'admin' ? 'admin@kampus.ac.id' : 'nama@paramadina.ac.id'}
               required
             />
           </div>
@@ -147,7 +140,7 @@ export default function Login() {
             <button
               type="button"
               className="link-forgot-pwd"
-              onClick={() => alert('Fitur reset kata sandi: Silakan hubungi admin Sarpras atau gunakan akun demo.')}
+              onClick={() => alert('Silakan hubungi admin Sarpras untuk reset kata sandi akun Anda.')}
             >
               Lupa kata sandi?
             </button>
@@ -173,6 +166,7 @@ export default function Login() {
         ) : (
           <div className="auth-card-footer">
             <span className="admin-hint">
+              Khusus akun dengan peran Admin Sarpras.
             </span>
           </div>
         )}

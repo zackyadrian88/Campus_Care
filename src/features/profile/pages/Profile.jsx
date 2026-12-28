@@ -1,8 +1,8 @@
-import React, { useState, useRef } from 'react'
+import React, { useState, useRef, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { Camera, Trash2, CheckCircle2, AlertTriangle, ArrowLeft, Save } from 'lucide-react'
 import { useAuth } from '../../auth/context/AuthContext'
-import { validateImageFile, fileToBase64 } from '../../../shared/lib/imageFile'
+import { validateImageFile } from '../../../shared/lib/imageFile'
 
 export default function Profile() {
   const { user, updateProfile } = useAuth()
@@ -11,15 +11,25 @@ export default function Profile() {
   const [email, setEmail] = useState(user?.email || '')
   const [gender, setGender] = useState(user?.gender || 'Laki-Laki')
   const [phone, setPhone] = useState(user?.phone || '')
-  const [avatar, setAvatar] = useState(user?.avatar || '')
   const [avatarPreview, setAvatarPreview] = useState(user?.avatar || '')
+  const [avatarFile, setAvatarFile] = useState(null)
+  const [removeAvatar, setRemoveAvatar] = useState(false)
 
   const [statusMsg, setStatusMsg] = useState({ type: '', text: '' })
   const [isSaving, setIsSaving] = useState(false)
 
   const fileInputRef = useRef(null)
+  const objectUrlRef = useRef(null)
 
-  const handleFileChange = async (e) => {
+  useEffect(() => {
+    return () => {
+      if (objectUrlRef.current) {
+        URL.revokeObjectURL(objectUrlRef.current)
+      }
+    }
+  }, [])
+
+  const handleFileChange = (e) => {
     setStatusMsg({ type: '', text: '' })
     const file = e.target.files?.[0]
     if (!file) return
@@ -38,25 +48,29 @@ export default function Profile() {
       return
     }
 
-    try {
-      const base64 = await fileToBase64(file)
-      setAvatarPreview(base64)
-      setAvatar(base64)
-      setStatusMsg({
-        type: 'info',
-        text: 'Foto baru terpilih. Klik "Simpan perubahan" untuk menerapkan.'
-      })
-    } catch {
-      setStatusMsg({
-        type: 'error',
-        text: 'Gagal memproses file foto. Silakan coba kembali.'
-      })
+    if (objectUrlRef.current) {
+      URL.revokeObjectURL(objectUrlRef.current)
     }
+
+    const previewUrl = URL.createObjectURL(file)
+    objectUrlRef.current = previewUrl
+    setAvatarPreview(previewUrl)
+    setAvatarFile(file)
+    setRemoveAvatar(false)
+    setStatusMsg({
+      type: 'info',
+      text: 'Foto baru terpilih. Klik "Simpan perubahan" untuk mengunggah.'
+    })
   }
 
   const handleRemovePhoto = () => {
-    setAvatar('')
+    if (objectUrlRef.current) {
+      URL.revokeObjectURL(objectUrlRef.current)
+      objectUrlRef.current = null
+    }
     setAvatarPreview('')
+    setAvatarFile(null)
+    setRemoveAvatar(true)
     if (fileInputRef.current) fileInputRef.current.value = ''
     setStatusMsg({
       type: 'info',
@@ -64,7 +78,7 @@ export default function Profile() {
     })
   }
 
-  const handleSaveProfile = (e) => {
+  const handleSaveProfile = async (e) => {
     e.preventDefault()
     setStatusMsg({ type: '', text: '' })
 
@@ -78,14 +92,18 @@ export default function Profile() {
 
     setIsSaving(true)
     try {
-      updateProfile({
+      const updated = await updateProfile({
         full_name: fullName.trim(),
         email: email.trim(),
         gender,
         phone: phone.trim(),
-        avatar
+        avatarFile,
+        removeAvatar
       })
 
+      setAvatarFile(null)
+      setRemoveAvatar(false)
+      setAvatarPreview(updated.avatar || '')
       setStatusMsg({
         type: 'success',
         text: 'Profil dan foto akun berhasil diperbarui!'
@@ -93,10 +111,10 @@ export default function Profile() {
       setTimeout(() => {
         setStatusMsg({ type: '', text: '' })
       }, 3500)
-    } catch {
+    } catch (err) {
       setStatusMsg({
         type: 'error',
-        text: 'Terjadi kesalahan saat menyimpan profil. Silakan coba lagi.'
+        text: err.message || 'Terjadi kesalahan saat menyimpan profil. Silakan coba lagi.'
       })
     } finally {
       setIsSaving(false)

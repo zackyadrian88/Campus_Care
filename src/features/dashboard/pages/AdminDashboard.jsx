@@ -16,7 +16,7 @@ import {
 
 export default function AdminDashboard() {
   const { user } = useAuth()
-  const { complaints, updateComplaintStatus } = useComplaints()
+  const { complaints, userCount, updateComplaintStatus } = useComplaints()
   const navigate = useNavigate()
 
   const [activeFilter, setActiveFilter] = useState('all')
@@ -29,9 +29,7 @@ export default function AdminDashboard() {
     () => getComplaintStats(complaints),
     [complaints]
   )
-  // Preserve baseline display count floor when fewer than 10 complaints exist
-  const totalCount = complaints.length >= 10 ? complaints.length : 7
-  const userCount = 3
+  const totalCount = complaints.length
 
   const filteredComplaints = useMemo(
     () => filterComplaints(complaints, { status: activeFilter, searchQuery }),
@@ -43,9 +41,13 @@ export default function AdminDashboard() {
     [filteredComplaints, currentPage, pageSize]
   )
 
-  const handleStatusChange = (id, newStatus) => {
-    updateComplaintStatus(id, newStatus)
+  const handleStatusChange = async (id, newStatus) => {
     setOpenDropdownId(null)
+    try {
+      await updateComplaintStatus(id, newStatus)
+    } catch (err) {
+      console.error('Failed to update status', err)
+    }
   }
 
   const firstName = user?.full_name ? user.full_name.split(' ')[0] : 'Admin'

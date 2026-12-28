@@ -1,13 +1,22 @@
-import React, { useState, useRef } from 'react'
+import React, { useState, useRef, useEffect } from 'react'
 import { Upload, X } from 'lucide-react'
-import { validateImageFile, fileToBase64 } from '../../lib/imageFile'
+import { validateImageFile } from '../../lib/imageFile'
 
 export default function ImageDropzone({ onImageSelect, previewUrl, onImageRemove }) {
   const [isDragging, setIsDragging] = useState(false)
   const [error, setError] = useState('')
   const fileInputRef = useRef(null)
+  const objectUrlRef = useRef(null)
 
-  const handleFiles = async (file) => {
+  useEffect(() => {
+    return () => {
+      if (objectUrlRef.current) {
+        URL.revokeObjectURL(objectUrlRef.current)
+      }
+    }
+  }, [])
+
+  const handleFiles = (file) => {
     setError('')
     if (!file) return
 
@@ -17,12 +26,24 @@ export default function ImageDropzone({ onImageSelect, previewUrl, onImageRemove
       return
     }
 
-    try {
-      const base64 = await fileToBase64(file)
-      onImageSelect(base64, file)
-    } catch {
-      setError('Gagal membaca file gambar.')
+    if (objectUrlRef.current) {
+      URL.revokeObjectURL(objectUrlRef.current)
     }
+
+    const localPreviewUrl = URL.createObjectURL(file)
+    objectUrlRef.current = localPreviewUrl
+    onImageSelect(localPreviewUrl, file)
+  }
+
+  const handleRemove = () => {
+    if (objectUrlRef.current) {
+      URL.revokeObjectURL(objectUrlRef.current)
+      objectUrlRef.current = null
+    }
+    if (fileInputRef.current) {
+      fileInputRef.current.value = ''
+    }
+    onImageRemove()
   }
 
   const handleDrop = (e) => {
@@ -58,7 +79,7 @@ export default function ImageDropzone({ onImageSelect, previewUrl, onImageRemove
             <button
               type="button"
               className="dropzone-remove-btn"
-              onClick={onImageRemove}
+              onClick={handleRemove}
               title="Hapus foto"
             >
               <X size={18} />
