@@ -128,11 +128,4 @@ Pastikan [Node.js](https://nodejs.org/) (versi 18 ke atas) telah terpasang di ko
 
 ---
 
-## 📋 Dokumen Kebutuhan Produk (PRD)
-
-Dokumen spesifikasi teknis lengkap, matriks hak akses, diagram alur sistem, dan skenario pengujian (*test cases*) tersedia di file:  
-👉 **[`PRD.md`](./PRD.md)**
-
----
-
 *Dibuat dengan dedikasi untuk kenyamanan fasilitas perkuliahan kampus.*
