@@ -52,48 +52,42 @@ Untuk keperluan pengujian dan presentasi, aplikasi telah dilengkapi akun bawaan 
 
 ```
 CampusCare_copy/
-├── public/                     # Aset publik (favicon & ikon)
+├── public/                             # Aset publik (favicon)
 ├── src/
-│   ├── assets/                 # Gambar latar, logo, dan foto pendukung
-│   ├── components/             # Komponen UI reusable
-│   │   ├── ComplaintCard.jsx   # Kartu pengaduan (dengan nama pelapor & status)
-│   │   ├── ImageDropzone.jsx   # Komponen upload foto aduan
-│   │   ├── LoadingState.jsx    # Indikator loading
-│   │   ├── Logo.jsx            # Brand logo CampusCare
-│   │   ├── Navbar.jsx          # Navigasi utama (role-aware & mobile drawer)
-│   │   ├── ProtectedRoute.jsx  # Pelindung rute berdasarkan peran pengguna
-│   │   ├── StatCard.jsx        # Kartu statistik metrik
-│   │   └── StatusBadge.jsx     # Badge status warna (Menunggu, Diproses, Selesai)
-│   ├── context/                # Pengelola state aplikasi (Client-Side)
-│   │   ├── AuthContext.jsx     # State autentikasi sesi, profil, & foto akun
-│   │   └── ComplaintContext.jsx# State pengaduan, penambahan aduan, status, & respon
-│   ├── lib/                    # Helper & data inisial
-│   │   ├── complaints.js       # Generator kode tiket (#CC-XXXX)
-│   │   ├── formatDate.js       # Formatter tanggal lokal Bahasa Indonesia
-│   │   └── mockData.js         # Kumpulan data bawaan & kategori fasilitas
-│   ├── pages/                  # Halaman aplikasi
-│   │   ├── admin/
-│   │   │   ├── Complaints.jsx  # Halaman arsip kelola pengaduan
-│   │   │   └── Dashboard.jsx   # Dashboard utama Admin Sarpras (Filter, Search, Tabel, Aksi)
-│   │   ├── user/
-│   │   │   ├── CreateComplaint.jsx # Form buat aduan (Custom dropdown & opsi "Lainnya")
-│   │   │   ├── Dashboard.jsx   # Dashboard Mahasiswa (Feed semua aduan & metrik)
-│   │   │   ├── MyComplaints.jsx# Halaman aduan pribadi mahasiswa (Layout 1 kolom)
-│   │   │   └── Profile.jsx     # Halaman profil & upload foto profil (Validasi 2 MB)
-│   │   ├── ComplaintDetail.jsx # Halaman rincian tiket & tanggapan petugas
-│   │   ├── Landing.jsx         # Landing page beranda utama
-│   │   ├── Login.jsx           # Halaman masuk (Role switcher tab)
-│   │   └── Register.jsx        # Halaman pendaftaran mahasiswa baru
+│   ├── app/                            # Shell aplikasi, routing, guards, dan layout
+│   │   ├── App.jsx                     # Root komposisi layout & router
+│   │   ├── router.jsx                  # Definisi seluruh rute & proteksi role
+│   │   ├── guards/
+│   │   │   └── ProtectedRoute.jsx      # Pelindung rute berdasarkan autentikasi & role
+│   │   ├── layouts/
+│   │   │   ├── MainLayout.jsx          # Kerangka utama halaman
+│   │   │   └── Navbar.jsx              # Navigasi utama (role-aware & mobile drawer)
+│   │   └── providers/
+│   │       └── AppProviders.jsx        # Pembungkus BrowserRouter & Context Providers
+│   ├── features/                       # Modul berbasis domain bisnis
+│   │   ├── auth/                       # Login, registrasi, sesi, & penyimpanan user
+│   │   ├── complaints/                 # Pengaduan, detail, status, & penyimpanan tiket
+│   │   ├── dashboard/                  # Dashboard Mahasiswa & Admin + selectors
+│   │   ├── landing/                    # Halaman depan (Landing page)
+│   │   └── profile/                    # Halaman profil & upload foto profil
+│   ├── shared/                         # Modul generik lintas fitur (tanpa domain logic)
+│   │   ├── assets/                     # Gambar latar, logo, dan foto pendukung
+│   │   ├── lib/                        # Helper umum (formatDate, imageFile)
+│   │   └── ui/
+│   │       ├── atoms/                  # Logo, LoadingState, StatCard
+│   │       └── molecules/              # EmptyState, ImageDropzone, Pagination
 │   ├── styles/
-│   │   └── index.css           # Desain sistem tokens, styling Apple-inspired, & responsivitas
-│   ├── App.jsx                 # Routing rute aplikasi & proteksi akses
-│   └── main.jsx                # Entry point aplikasi React
+│   │   ├── tokens.css                  # Design tokens warna, shadow, radius, font
+│   │   ├── base.css                    # Reset CSS & layout container dasar
+│   │   ├── utilities.css               # Class utilitas & feedback UI global
+│   │   └── index.css                   # Entry CSS utama, styling komponen & responsivitas
+│   └── main.jsx                        # Entry point aplikasi React
 ├── .gitignore
-├── index.html                  # Dokumen HTML5 utama
-├── package.json                # Informasi proyek & dependensi
-├── PRD.md                      # Product Requirements Document lengkap
-├── README.md                   # Dokumentasi proyek
-└── vite.config.js              # Konfigurasi Vite builder
+├── ARCHITECTURE.md                     # Dokumentasi arsitektur proyek
+├── index.html                          # Dokumen HTML5 utama
+├── package.json                        # Informasi proyek & dependensi
+├── README.md                           # Dokumentasi proyek
+└── vite.config.js                      # Konfigurasi Vite builder
 ```
 
 ---
